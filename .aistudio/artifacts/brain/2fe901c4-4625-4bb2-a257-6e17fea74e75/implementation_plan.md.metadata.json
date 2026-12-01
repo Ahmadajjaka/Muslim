@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan for integrating the Offline AI Voice Assistant into MAMO ISLAM across all screens with shared Arabic ASR, optional GGUF/llama.cpp local LLM, rule-based Arabic intent parser, Arabic TTS, secure tool gateway, Room activity logs, and a 3D floating + inline microphone UI.",
+  "updatedAt": "2026-11-30T19:51:44.573897733Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

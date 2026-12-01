@@ -1,0 +1,6 @@
+{
+  "name": "MAMO ISLAM",
+  "description": "التطبيق الإسلامي الشامل ومكتبة التلاوات القرآنية – القرآن الكريم، مواقيت الصلاة، الأذكار، الحديث الشريف، MAMO AI، ولوحة الإدارة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
