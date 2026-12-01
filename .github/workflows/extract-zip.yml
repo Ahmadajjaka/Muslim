@@ -1,0 +1,81 @@
+
+name: Extract ZIP and Delete Original
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_file:
+        description: "ZIP filename (leave empty for auto-detection)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        env:
+          ZIP_INPUT: ${{ inputs.zip_file }}
+        run: |
+          python3 <<'PY'
+          import os
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          root = Path.cwd()
+          requested = os.environ.get("ZIP_INPUT", "").strip()
+
+          if requested:
+              archive = (root / requested).resolve()
+              if root not in archive.parents or not archive.is_file() or archive.suffix.lower() != ".zip":
+                  raise SystemExit("Invalid ZIP file")
+          else:
+              archives = list(root.glob("*.zip"))
+              if len(archives) != 1:
+                  raise SystemExit(
+                      f"Expected exactly one ZIP in root, found {len(archives)}"
+                  )
+              archive = archives[0]
+
+          print("Extracting:", archive.name)
+
+          with zipfile.ZipFile(archive, "r") as zf:
+              for item in zf.infolist():
+                  name = item.filename.replace("\\", "/")
+                  path = PurePosixPath(name)
+
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit("Unsafe ZIP path: " + item.filename)
+
+                  target = (root / Path(*path.parts)).resolve()
+                  if root != target and root not in target.parents:
+                      raise SystemExit("Path outside repository")
+
+              zf.extractall(root)
+
+          archive.unlink()
+
+          print("Extraction successful")
+          print("Original ZIP deleted")
+          PY
+
+      - name: Save files to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Extract ZIP and delete original archive"
+            git push
+          fi
